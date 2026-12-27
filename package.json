@@ -1,0 +1,31 @@
+{
+  "name": "breakwater-fps",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "test": "npm run build && node tools/wave-test.mjs && node tools/infected-test.mjs && node tools/test.mjs",
+    "test:campaign": "npm run build && node tools/campaign.mjs",
+    "test:survival": "npm run build && node tools/survival-check.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "playwright-core": "1.55.0"
+  },
+  "description": "Breakwater — a single-player browser FPS built with Codex and Three.js",
+  "author": "抓耳挠腮",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lookme2012/Breakwater-FPS.git"
+  },
+  "homepage": "https://lookme2012.github.io/Breakwater-FPS/",
+  "engines": {
+    "node": ">=20.6.0"
+  }
+}

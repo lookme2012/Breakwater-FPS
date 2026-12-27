@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0d1416">
+<link rel="icon" href="data:,">
+<meta name="author" content="抓耳挠腮 (lookme2012)">
+<meta name="description" content="断潮行动 · Breakwater | 用 Codex 与 Three.js 制作的单人射击游戏。五张战役地图、无尽生存与夜间尸潮。">
+<meta name="referrer" content="no-referrer">
+<title>断潮行动 · BREAKWATER</title>
+<link rel="stylesheet" href="./src/style.css">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<canvas id="hud" hidden></canvas>
+<svg id="symbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="insignia" viewBox="0 0 64 60"><path fill="currentColor" d="M0 7h64l-6 10H18l15 25H21zM28 21h28L34 57H21l6-10h3l10-16h-6z"/></symbol>
+ <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m-6 0 6-6"/></symbol>
+ <symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></symbol>
+ <symbol id="tune" viewBox="0 0 24 24"><path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+ <symbol id="keys" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M4 9h2m2 0h2m2 0h2m2 0h3M4 12h2m2 0h2m2 0h2m2 0h3M7 15h10"/></symbol>
+ <symbol id="point" viewBox="0 0 24 24"><path d="M12 22Q4 13 4 9a8 8 0 1 1 16 0q0 4-8 13z"/><circle cx="12" cy="9" r="3"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="M4 4l16 16m0-16L4 20"/></symbol>
+</svg>
+<section id="load">
+ <svg><use href="#insignia"/></svg><h3>BREAKWATER</h3>
+ <div class="progress"><i id="bar"></i></div><span id="loading">正在建立连接</span>
+</section>
+<main id="menu" hidden>
+ <header>
+  <div class="unit"><svg><use href="#insignia"/></svg><div>北境特遣队<small>VANGUARD &nbsp; / &nbsp; 07</small></div></div>
+  <div id="modes" role="group" aria-label="游戏模式">
+   <button data-mode="op"><svg viewBox="0 0 24 24"><path d="M5 22V3m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>战役模式</button>
+   <button data-mode="endless"><svg viewBox="0 0 24 24"><path d="M12 12C8 6 6 5 3 8c-5 6 2 14 9 4s14-2 9 4c-3 3-5 2-9-4Z"/></svg>无尽模式</button>
+   <button data-mode="zombies"><svg viewBox="0 0 24 24"><path d="M6 16a8.5 8.5 0 1 1 12 0l-1 1v4H7v-4zM10 18v3m4-3v3"/><path d="m7 10 3 2H7zm10 0-3 2h3z" fill="currentColor"/></svg>僵尸模式</button>
+  </div>
+  <nav><button id="toggleSound" aria-label="静音" title="声音"><svg><use href="#volume"/></svg></button>
+  <button id="fullBtn" aria-label="全屏" title="全屏"><svg><use href="#full"/></svg></button></nav>
+ </header>
+ <div id="hero">
+  <div class="eyebrow"><i></i><span id="mode">单人任务</span><b></b><span id="chapter">01</span></div>
+  <h1 id="title">断潮行动</h1>
+  <div id="english">BREAKWATER</div>
+  <div class="description" id="description">突入诺维克水电站，夺回中继站控制权。<br>击退增援后，前往西北码头撤离。</div>
+  <div class="actions">
+   <button id="begin"><span class="chev"></span><strong id="mainText">开始行动</strong><kbd>ENTER</kbd></button>
+   <button id="settingsBtn" class="minor"><svg><use href="#tune"/></svg>设置</button>
+   <button id="controlsBtn" class="minor"><svg><use href="#keys"/></svg>操作</button>
+  </div>
+  <div id="missions" role="group" aria-label="选择关卡"></div>
+  <div id="subactions" hidden><button id="next">下一关 →</button><button id="restart">重新部署</button><button id="settle">结束并结算</button><button id="home">返回主菜单</button></div>
+ </div>
+ <footer>
+  <div class="location"><svg><use href="#point"/></svg><span id="site">诺维克水电站</span> <em> / </em> 挪威海岸</div>
+  <div class="meta" id="best">68° 26′ N &nbsp; 17° 26′ E</div>
+ </footer>
+</main>
+<section id="modal" hidden>
+ <div class="panel">
+  <button id="close" title="关闭" aria-label="关闭"><svg><use href="#cross"/></svg></button>
+  <div id="settings">
+   <div class="eyebrow"><i></i>OPTIONS</div><h2>行动设置</h2>
+   <label>画面质量<select id="quality"><option value="0">流畅</option><option value="1">高</option><option value="2">极高</option></select></label>
+   <label>战斗难度<select id="level"><option value="0">新兵</option><option value="1">常规</option><option value="2">老兵</option></select></label>
+   <label>鼠标灵敏度<input id="sensitivity" type="range" min=".3" max="2.6" step=".05"><output></output></label>
+   <label>垂直视野<input id="fov" type="range" min="50" max="82" step="1"><output></output></label>
+   <label>主音量<input id="volumeLevel" type="range" min="0" max="1" step=".01"><output></output></label>
+   <label>镜头震动<input id="motion" type="checkbox"></label>
+   <label>增强敌军轮廓<input id="contrast" type="checkbox"></label>
+   <label>显示帧率<input id="fps" type="checkbox"></label>
+  </div>
+  <div id="controls">
+   <div class="eyebrow"><i></i>CONTROLS</div><h2>操作指南</h2>
+   <dl>
+    <dt>移动</dt><dd>W A S D</dd><dt>瞄准方向</dt><dd>移动鼠标</dd>
+    <dt>全自动射击</dt><dd>鼠标左键</dd><dt>开镜瞄准</dt><dd>按住右键</dd>
+    <dt>冲刺</dt><dd>按住 Shift</dd><dt>跳跃</dt><dd>空格</dd>
+    <dt>蹲伏 · 冲刺时滑铲</dt><dd>C / Ctrl</dd><dt>更换弹匣</dt><dd>R</dd>
+    <dt>投掷破片手雷</dt><dd>G</dd><dt>接入终端</dt><dd>按住 F</dd>
+    <dt>开始部署 · 提前迎战</dt><dd>F</dd><dt>波间升级</dt><dd>1 / 2 / 3</dd>
+    <dt>暂停</dt><dd>Esc / P</dd><dt>全屏</dt><dd>F11</dd>
+   </dl>
+   <p>开局可在出生点周围 5 米内自由准备，离开或按 F 后倒计时 5 秒。雷达显示周围敌军。脱离交火后生命值会逐渐恢复。手雷遇到障碍会反弹，近距离爆炸会伤及自己。</p>
+  </div>
+  <small id="credit">NVIDIA SimReady · CC BY 4.0 · 工业模型经减面及重新着色</small>
+  <button class="back" id="back">返回</button>
+ </div>
+</section>
+<div id="notification" hidden></div>
+<script type="module" src="./src/main.js"></script>
+</body></html>
